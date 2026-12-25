@@ -20,6 +20,12 @@ importers:
       astro:
         specifier: ^7.5.3
         version: 7.5.3(yaml@2.9.1)
+      undici:
+        specifier: 8.14.1
+        version: 8.14.1
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.12

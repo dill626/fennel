@@ -31,10 +31,9 @@ pnpm preview   # 预览构建结果
 
 ## 以后自己更新
 
-- **看效果**：双击项目根目录的 `preview.cmd`，它会启动并打开 http://localhost:4321 ；改完保存，浏览器刷新即可。
-- **提交上线**：在 GitHub 网页改文件，或者用 GitHub Desktop / Git 推送到 `main`，GitHub Actions 会自动重新部署。
+**最省事：双击项目根目录的 `一键更新.cmd`。** 把改好的 `.md` 文章拖进去，右侧会出现真实页面的本地预览；确认后点“上传并发布”，工具会替你提交到 GitHub 并等 GitHub Actions 部署完成。第一次使用需要点一次“连接 GitHub”。
 
-完整的“改 → 预览 → 提交”步骤（包括不装任何软件用 GitHub 网页的方法）在 [docs/UPDATING.md](docs/UPDATING.md)。
+详细说明见 [docs/STUDIO.md](docs/STUDIO.md)。如果不想用工具，也可以手动预览、用 GitHub 网页或 GitHub Desktop 提交，步骤在 [docs/UPDATING.md](docs/UPDATING.md)。
 
 ## 改站名、笔名和简介
 
@@ -133,7 +132,9 @@ qixidi/
 ├─ .github/workflows/deploy.yml   GitHub Pages 自动部署
 ├─ public/                         favicon、og.png、.nojekyll
 ├─ scripts/generate-og.py         重新生成分享图（可选）
+├─ 一键更新.cmd                   打开“更新工作台”（拖文章 → 预览 → 上传）
 ├─ preview.cmd                    一键本地预览
+├─ tools/studio/                   更新工作台的本地服务与页面
 ├─ src/
 │  ├─ config.ts                   站名、简介、关于页、社交链接
 │  ├─ content.config.ts           文章字段校验规则

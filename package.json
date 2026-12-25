@@ -8,13 +8,16 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "studio": "node tools/studio/server.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@waline/client": "^3.18.0",
-    "astro": "^7.5.3"
+    "astro": "^7.5.3",
+    "undici": "8.14.1",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

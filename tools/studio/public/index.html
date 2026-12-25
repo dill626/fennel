@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>茴香地 · 更新工作台</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">茴</span>
+        <div class="brand__text">
+          <span class="brand__name">更新工作台</span>
+          <span class="brand__latin">FENNEL STUDIO · 茴香地</span>
+        </div>
+      </div>
+      <div class="topbar__right">
+        <a class="toplink" href="https://dill626.github.io/fennel/" target="_blank" rel="noreferrer">
+          线上站 <span aria-hidden="true">↗</span>
+        </a>
+        <div class="authbox">
+          <span class="dot" id="auth-dot" aria-hidden="true"></span>
+          <span id="auth-text">正在检查 GitHub…</span>
+          <button class="btn btn--tiny btn--outline" id="connect-btn" type="button" hidden>
+            连接 GitHub
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="layout">
+      <section class="workspace" aria-label="更新文章">
+        <div class="intro">
+          <p class="eyebrow">LOCAL PUBLISHING DESK</p>
+          <h1>拖进来，看一眼，再发布。</h1>
+          <p class="intro__sub">改好本地的 <code>.md</code> 文章，把它拖进来。工具会在本机预览，不会自动上传；只有你点“上传并发布”才会提交到 GitHub。</p>
+        </div>
+
+        <div class="steps" aria-hidden="true">
+          <span><b>1</b> 拖入文章</span>
+          <span><b>2</b> 看预览</span>
+          <span><b>3</b> 上传发布</span>
+        </div>
+
+        <div class="banner banner--warning" id="preview-warning" hidden></div>
+        <div class="banner banner--error" id="stage-error" hidden></div>
+
+        <div
+          class="dropzone"
+          id="dropzone"
+          role="button"
+          tabindex="0"
+          aria-label="把改好的 Markdown 文章拖到这里，或点击选择文件"
+        >
+          <div class="dropzone__icon" aria-hidden="true">↓</div>
+          <p class="dropzone__title" id="dropzone-title">把改好的 .md 文章拖到这里</p>
+          <p class="dropzone__sub" id="dropzone-sub">或点击选择文件 · 一次一篇</p>
+          <input id="file-input" type="file" accept=".md,text/markdown" hidden />
+        </div>
+
+        <article class="file-card" id="file-card" hidden>
+          <div class="file-card__head">
+            <div>
+              <p class="eyebrow" id="file-section">生活文章</p>
+              <h2 id="file-title"></h2>
+              <p class="file-card__desc" id="file-desc"></p>
+            </div>
+            <button class="text-btn" id="choose-another" type="button">换一篇</button>
+          </div>
+
+          <dl class="file-meta">
+            <div>
+              <dt>本地文件</dt>
+              <dd id="file-path"></dd>
+            </div>
+            <div>
+              <dt>将会更新</dt>
+              <dd id="file-url"></dd>
+            </div>
+          </dl>
+
+          <ul class="hints" id="file-hints" hidden></ul>
+
+          <div class="actions">
+            <button class="btn btn--primary" id="upload-btn" type="button" disabled>上传并发布</button>
+            <button class="btn btn--ghost" id="discard-btn" type="button">放弃本次改动</button>
+          </div>
+
+          <div class="progress" id="upload-progress" hidden aria-live="polite">
+            <ol class="progress__steps">
+              <li data-step="upload">提交到 GitHub</li>
+              <li data-step="build">GitHub Actions 部署</li>
+              <li data-step="done">已上线</li>
+            </ol>
+            <p class="progress__text" id="progress-text"></p>
+            <a class="inline-link" id="progress-actions" href="#" target="_blank" rel="noreferrer" hidden>
+              查看 GitHub Actions <span aria-hidden="true">↗</span>
+            </a>
+            <a class="inline-link inline-link--strong" id="progress-live" href="https://dill626.github.io/fennel/" target="_blank" rel="noreferrer" hidden>
+              打开线上文章 <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+
+        <details class="help">
+          <summary>它是怎么工作的 / 我该注意什么</summary>
+          <ol>
+            <li>在本地改好一篇 <code>.md</code> 文章。文章开头的 front matter 必须在第一行；同人文章要有 <code>fandom</code>、<code>pairing</code> 等字段。</li>
+            <li>把文件拖进上面的虚线框。工具会写入本地的 <code>src/content/</code>，并让右边的真实站点预览自动刷新。</li>
+            <li>看过预览，点“上传并发布”。上传会提交到 GitHub 的 <code>main</code> 分支，等 GitHub Actions 变绿，线上就更新了。</li>
+          </ol>
+          <p>
+            <strong>栏目怎么判断？</strong> 如果文件名已经存在于生活或同人文件夹，就更新那一篇；新文件如果 front matter 里有 <code>fandom</code>、<code>pairing</code>、<code>status</code> 等字段，就当作同人，否则当作生活文章。
+          </p>
+          <p>
+            一次只处理一篇。拖入新的一篇会替换当前预览，并恢复上一篇还没上传的本地改动；上传前也可以点“放弃本次改动”。上传后不要重复点——按钮会自动禁用。
+          </p>
+        </details>
+      </section>
+
+      <section class="preview-panel" aria-label="本地预览">
+        <div class="preview-bar">
+          <div class="preview-bar__title">
+            <span class="dot dot--green" aria-hidden="true"></span>
+            本地预览
+          </div>
+          <div class="preview-bar__actions">
+            <span id="preview-path" class="preview-bar__path"></span>
+            <button class="btn btn--tiny" id="refresh-preview" type="button" hidden>刷新预览</button>
+            <a class="inline-link" id="open-preview" href="#" target="_blank" rel="noreferrer" hidden>
+              新窗口 <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+        <div class="preview-frame-wrap" id="preview-wrap">
+          <div class="preview-empty" id="preview-empty">
+            <div>
+              <p class="preview-empty__mark" aria-hidden="true">☾</p>
+              <p class="preview-empty__title">预览会出现在这里</p>
+              <p>拖入一篇文章，马上就能看到真实页面。</p>
+            </div>
+          </div>
+          <iframe id="preview-frame" class="preview-frame" title="文章本地预览" hidden></iframe>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>只在本机运行 · 127.0.0.1</span>
+      <span>dill626/fennel · 茴香地</span>
+    </footer>
+
+    <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-dialog-title">
+      <div class="auth-dialog__box">
+        <button class="auth-dialog__close" id="auth-close" type="button" aria-label="关闭">×</button>
+        <p class="eyebrow">GITHUB</p>
+        <h2 id="auth-dialog-title">连接 GitHub</h2>
+        <p class="muted">
+          第一次使用需要授权一次。授权成功后，登录凭据只保存在你电脑的 LocalAppData 里，不会进入 GitHub 仓库。
+        </p>
+        <ol class="auth-steps">
+          <li>打开 <a href="https://github.com/login/device" target="_blank" rel="noreferrer">github.com/login/device <span aria-hidden="true">↗</span></a></li>
+          <li>确认账号是 <strong>dill626</strong></li>
+          <li>输入下面的一次性代码</li>
+        </ol>
+        <div class="device-code">
+          <code id="auth-code">----</code>
+          <button class="btn btn--tiny" id="copy-code" type="button">复制代码</button>
+        </div>
+        <p class="muted">
+          如果绿色按钮是灰的，先用鼠标滚轮在页面上上下滚动一下再点。授权完成后这里会自动更新。
+        </p>
+        <p class="auth-message" id="auth-message" role="status"></p>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
