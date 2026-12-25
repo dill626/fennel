@@ -2,6 +2,8 @@
 
 一个用 [Astro 7](https://astro.build/) 搭的个人小站：**生活** 和 **同人** 两个栏目，带评论、RSS、分享卡片和 GitHub Pages 自动部署。
 
+线上地址：**https://dill626.github.io/fennel/** · 仓库：**https://github.com/dill626/fennel**
+
 ![首页预览](docs/preview-home.png)
 
 > **先看这里：** 站里现在有 2 篇生活、2 篇同人**示例文章**，用来展示排版和字段。正式发布前请把它们换成你自己的文字，或者删掉。示例文件是：
