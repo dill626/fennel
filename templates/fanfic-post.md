@@ -6,7 +6,7 @@ fandom: "原作名"
 pairing: "角色 A × 角色 B"
 rating: "全年龄"
 status: "已完结" # 已完结 或 连载中
-wordCount: 2500
+# wordCount 不用填：拖进更新工作台后会自动计算（和 Obsidian 状态栏同款）
 tags:
   - HE
   - 短篇

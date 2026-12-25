@@ -16,6 +16,8 @@ const els = {
   fileDesc: $('file-desc'),
   filePath: $('file-path'),
   fileUrl: $('file-url'),
+  fileWordsRow: $('file-words-row'),
+  fileWords: $('file-words'),
   fileHints: $('file-hints'),
   chooseAnother: $('choose-another'),
   uploadBtn: $('upload-btn'),
@@ -370,6 +372,13 @@ function renderStaged() {
   els.fileDesc.textContent = staged.description;
   els.filePath.textContent = staged.path;
   els.fileUrl.textContent = absoluteLiveUrl(staged.previewPath);
+  if (staged.wordCount) {
+    els.fileWordsRow.hidden = false;
+    els.fileWords.textContent = `${Number(staged.wordCount).toLocaleString('zh-CN')} 字 · 自动计算（Obsidian 同款）`;
+  } else {
+    els.fileWordsRow.hidden = true;
+    els.fileWords.textContent = '';
+  }
 
   els.fileHints.replaceChildren();
   const hints = [...(staged.hints || [])];

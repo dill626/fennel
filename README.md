@@ -84,7 +84,7 @@ fandom: "原作名"
 pairing: "角色 A × 角色 B"
 rating: "全年龄"
 status: "已完结"       # 只能填：已完结 / 连载中
-wordCount: 2500       # 纯数字，不要写「字」
+# wordCount 不用填：拖进更新工作台后会自动计算（和 Obsidian 状态栏同款）
 tags: [HE, 短篇]
 warnings: []          # 没有就留空；有就写 [轻微虐心, 角色死亡]
 draft: false

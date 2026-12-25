@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { fetch as proxyFetch, ProxyAgent } from 'undici';
 import { slug as githubSlug } from 'github-slugger';
+import { countObsidianWords } from './wordcount.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -393,6 +394,23 @@ function splitFrontmatter(raw) {
   return { yaml: match[1], body: text.slice(match[0].length) };
 }
 
+function setWordCountInFrontmatter(content, wordCount) {
+  const lines = content.split(/\r?\n/);
+  if (lines[0]?.trim() !== '---') return content;
+  const end = lines.findIndex((line, index) => index > 0 && line.trim() === '---');
+  if (end < 0) return content;
+  let replaced = false;
+  for (let index = 1; index < end; index++) {
+    if (/^wordCount\s*:/.test(lines[index])) {
+      lines[index] = `wordCount: ${wordCount}`;
+      replaced = true;
+      break;
+    }
+  }
+  if (!replaced) lines.splice(end, 0, `wordCount: ${wordCount}`);
+  return lines.join(content.includes('\r\n') ? '\r\n' : '\n');
+}
+
 function validateDate(value) {
   if (value instanceof Date) return !Number.isNaN(value.valueOf());
   if (typeof value !== 'string' && typeof value !== 'number') return false;
@@ -501,6 +519,7 @@ function publicStaged() {
     previewPath: staged.previewPath,
     previewUrl: staged.previewUrl,
     isNew: staged.isNew,
+    wordCount: staged.wordCount ?? null,
     uploaded: staged.uploaded,
     commitSha: staged.commitSha || null,
     commitUrl: staged.commitUrl || null,
@@ -553,6 +572,20 @@ async function stageArticle(body) {
     throw Object.assign(new Error('生活与同人文件夹里都有同名文件，无法判断要更新哪一篇。请先改个文件名。'), { status: 400 });
   }
 
+  // Fanfic word count is never something the author has to maintain manually:
+  // use the same counting rule as Obsidian's core Word count status bar, then
+  // write that number into the local copy that gets previewed and uploaded.
+  let wordCount = null;
+  let finalContent = content;
+  if (section === 'fanfic') {
+    wordCount = countObsidianWords(split.body);
+    if (wordCount <= 0) {
+      return { ok: false, errors: ['正文还是空的，写一点内容再拖进来。'], hints: filenameHints(fileName) };
+    }
+    data.wordCount = wordCount;
+    finalContent = setWordCountInFrontmatter(content, wordCount);
+  }
+
   const errors = validateFrontmatter(data, section);
   if (errors.length > 0) {
     return { ok: false, errors, hints: filenameHints(fileName) };
@@ -582,7 +615,7 @@ async function stageArticle(body) {
   }
 
   fs.mkdirSync(path.dirname(fullPath), { recursive: true });
-  fs.writeFileSync(fullPath, content, 'utf8');
+  fs.writeFileSync(fullPath, finalContent, 'utf8');
 
   // Astro's glob loader turns entry filenames into github-slugger IDs
   // (Hanahaki.md -> "hanahaki"), so preview URLs must use the same slug.
@@ -605,6 +638,7 @@ async function stageArticle(body) {
     previewUrl,
     title: data.title,
     description: data.description,
+    wordCount,
     isNew: !previous.exists,
     uploaded: false,
     hints,
