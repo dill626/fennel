@@ -110,7 +110,8 @@ function showError(title, details = []) {
 }
 
 function absoluteLiveUrl(previewPath) {
-  return new URL(previewPath, 'https://dill626.github.io/fennel/').href;
+  // previewPath starts with "/", so resolve it *under* the project-site base.
+  return new URL(previewPath.replace(/^\/+/, ''), 'https://dill626.github.io/fennel/').href;
 }
 
 function localPreviewUrl(previewPath) {

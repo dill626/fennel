@@ -262,7 +262,6 @@ code {
   font-weight: 500;
   line-height: 1.28;
   letter-spacing: -0.015em;
-  text-wrap: balance;
 }
 
 .intro__sub {
@@ -681,6 +680,10 @@ code {
 
 .inline-link--strong {
   font-weight: 650;
+}
+
+.inline-link + .inline-link {
+  margin-left: 14px;
 }
 
 /* ---------- help ---------- */
