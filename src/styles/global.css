@@ -1604,9 +1604,22 @@ a {
   min-height: 170px;
 }
 
+.giscus,
+.giscus iframe {
+  color-scheme: light;
+}
+
 .giscus iframe {
   display: block;
+  border: 1px solid var(--line);
   border-radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .giscus,
+  .giscus iframe {
+    color-scheme: dark;
+  }
 }
 
 /* ---------- about ---------- */

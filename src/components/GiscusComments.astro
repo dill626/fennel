@@ -1,4 +1,6 @@
 ---
+import { absoluteUrl } from '../utils/site';
+
 interface Props {
   /** 稳定的评论路径，例如 "life/hello-world"、"fanfic/hanahaki"、"guestbook" */
   path: string;
@@ -13,6 +15,8 @@ const repo = 'dill626/fennel';
 const repoId = 'R_kgDOWg5gAg';
 const category = 'Announcements';
 const categoryId = 'DIC_kwDOWg5gAs4DOUvJ';
+// 站点自己的暖色 giscus 主题（public/giscus-theme.css）；绝对地址供跨域 iframe 加载。
+const themeUrl = `${absoluteUrl('giscus-theme.css', Astro.site ?? new URL(Astro.url.origin))}?v=1`;
 ---
 
 <div class="giscus-host">
@@ -30,7 +34,7 @@ const categoryId = 'DIC_kwDOWg5gAs4DOUvJ';
     data-reactions-enabled="1"
     data-emit-metadata="0"
     data-input-position="top"
-    data-theme="preferred_color_scheme"
+    data-theme={themeUrl}
     data-lang="zh-CN"
     data-loading="lazy"
     crossorigin="anonymous"

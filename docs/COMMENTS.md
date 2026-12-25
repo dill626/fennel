@@ -14,7 +14,7 @@
 | Discussion 分类 | `Announcements` |
 | 映射方式 | `specific`，term 是稳定的文章路径（例如 `fanfic/hanahaki`、`life/hello-world`、`guestbook`） |
 | 语言 | 简体中文 |
-| 主题 | 跟随系统明暗（`preferred_color_scheme`） |
+| 主题 | 茴香地暖色主题（随系统明暗切换，`public/giscus-theme.css`） |
 | 加载 | 滚动到评论区附近才加载（`lazy`） |
 
 `GiscusComments.astro` 里的 `repoId` 和 `categoryId` 来自 GitHub，不是秘密；换仓库或换分类时才需要改。
@@ -38,16 +38,23 @@
 
 评论区默认在文章页（生活/同人详情）和留言板显示，首页、列表页、关于页不会加载 giscus。
 
-读者未登录 GitHub 时，评论区会显示「Sign in with GitHub」登录按钮；登录并授权 giscus 后即可评论。评论框、回复、反应、排序等由 giscus 的 iframe 提供，样式跟随 GitHub 与 giscus。
+读者未登录 GitHub 时，评论区会显示「用 GitHub 登录」按钮；登录并授权 giscus 后即可评论。评论框、回复、反应、排序等仍由 giscus 的 iframe 提供，但配色换成了和站点一致的暖色主题，跟随系统明暗切换。
 
 > 国内访问提示：giscus 的脚本、iframe 和 GitHub 登录都依赖 GitHub，国内网络偶尔会慢或打不开。这是选择 GitHub 账号评论的代价；网站正文仍然在 GitHub Pages 上，不受评论区影响。如果打不开，可以刷新，或稍后再试。
+
+## 评论区的配色
+
+`public/giscus-theme.css` 是在 giscus 自带 `preferred_color_scheme` 主题上改的暖色版本：浅色用米白/暖棕，深色用站点的暖黑/陶土橙，和页面本身一致。`GiscusComments.astro` 把这个文件的绝对地址传给 giscus 的 `data-theme`。
+
+站点样式还给 `.giscus` / `.giscus iframe` 按系统明暗锁定了 `color-scheme`，避免 Chrome 深色外观下 giscus 的透明区域和深色变量对不上、出现一块白底。想调色就改 `public/giscus-theme.css` 里的 `--color-*` 变量；改完后把 `GiscusComments.astro` 里主题地址的 `?v=1` 版本号加一，强制浏览器刷新缓存。
 
 ## 想换掉 giscus？
 
 评论区集中在两个文件：
 
 - `src/components/CommentSection.astro`：标题和提示文字
-- `src/components/GiscusComments.astro`：giscus 的仓库、分类、映射、主题等设置
+- `src/components/GiscusComments.astro`：giscus 的仓库、分类、映射、主题地址等设置
+- `public/giscus-theme.css`：评论区的暖色明暗主题
 
 文章页和留言板都通过 `CommentSection` 使用评论区，所以平时改这两处就够了。
 
