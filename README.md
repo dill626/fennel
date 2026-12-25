@@ -6,11 +6,7 @@
 
 ![首页预览](docs/preview-home.png)
 
-> **先看这里：** 站里现在有 2 篇生活、2 篇同人**示例文章**，用来展示排版和字段。正式发布前请把它们换成你自己的文字，或者删掉。示例文件是：
-> - `src/content/life/hello-habitat.md`
-> - `src/content/life/winter-walk.md`
-> - `src/content/fanfic/after-the-rain.md`
-> - `src/content/fanfic/letters-from-the-moon.md`
+> 现在站里有 1 篇生活《hello world》和 1 篇同人《穿越暴雨后》。以后在 `src/content/` 里直接增删文章即可，复制 `templates/` 里的模板最省事。
 
 ## 已经做好了什么
 
@@ -32,6 +28,13 @@ pnpm check     # 类型检查
 pnpm build     # 生成 dist/
 pnpm preview   # 预览构建结果
 ```
+
+## 以后自己更新
+
+- **看效果**：双击项目根目录的 `preview.cmd`，它会启动并打开 http://localhost:4321 ；改完保存，浏览器刷新即可。
+- **提交上线**：在 GitHub 网页改文件，或者用 GitHub Desktop / Git 推送到 `main`，GitHub Actions 会自动重新部署。
+
+完整的“改 → 预览 → 提交”步骤（包括不装任何软件用 GitHub 网页的方法）在 [docs/UPDATING.md](docs/UPDATING.md)。
 
 ## 改站名、笔名和简介
 
@@ -130,6 +133,7 @@ qixidi/
 ├─ .github/workflows/deploy.yml   GitHub Pages 自动部署
 ├─ public/                         favicon、og.png、.nojekyll
 ├─ scripts/generate-og.py         重新生成分享图（可选）
+├─ preview.cmd                    一键本地预览
 ├─ src/
 │  ├─ config.ts                   站名、简介、关于页、社交链接
 │  ├─ content.config.ts           文章字段校验规则

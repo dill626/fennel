@@ -1,8 +1,3 @@
-<!--
-复制本文件到 src/content/fanfic/，改成英文小写、用连字符连接的文件名。
-例如 after-the-rain.md → 网址会是 /fanfic/after-the-rain/。
--->
-
 ---
 title: "写一个标题"
 description: "一句话简介。会出现在卡片和分享文案里，记得别剧透。"
