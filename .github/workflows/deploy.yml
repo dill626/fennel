@@ -1,0 +1,50 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # 在仓库 Settings → Secrets and variables → Actions → Variables 里添加。
+      # 没有配置 WALINE_SERVER_URL 时，网站照常发布，只是评论区显示「正在准备中」。
+      PUBLIC_WALINE_SERVER_URL: ${{ vars.WALINE_SERVER_URL }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      BASE_PATH: ${{ vars.BASE_PATH }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+        with:
+          # 让工作流在 Pages 尚未开启时也能自动开启（等价于在 Settings → Pages 选 GitHub Actions）
+          enablement: true
+
+      - name: Build with Astro
+        uses: withastro/action@v6
+        with:
+          node-version: 24
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

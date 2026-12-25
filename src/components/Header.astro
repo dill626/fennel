@@ -1,0 +1,46 @@
+---
+import { navigation, site } from '../config';
+import { withBase } from '../utils/site';
+
+const current = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const mark = site.title.slice(0, 1);
+
+function isActive(href: string): boolean {
+  const target = withBase(href).replace(/\/+$/, '') || '/';
+  if (href === '/') return current === target;
+  return current === target || current.startsWith(`${target}/`);
+}
+---
+
+<header class="site-header">
+  <div class="shell header__inner">
+    <a class="brand" href={withBase('/')} aria-label={`${site.title} 首页`}>
+      <span class="brand__mark" aria-hidden="true">{mark}</span>
+      <span class="brand__text">
+        <span class="brand__name">{site.title}</span>
+        <span class="brand__latin">{site.latinTitle}</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="主导航">
+      <ul class="nav">
+        {
+          navigation.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <li>
+                <a
+                  class:list={['nav__link', { 'is-active': active }]}
+                  href={withBase(item.href)}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

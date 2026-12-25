@@ -1,0 +1,64 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CommentSection from '../../components/CommentSection.astro';
+import { formatDate, isoDate, withBase } from '../../utils/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('life', ({ data }) => import.meta.env.DEV || !data.draft);
+
+  return posts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'life'>;
+}
+
+const { entry } = Astro.props;
+const { title, description, date, tags } = entry.data;
+const { Content } = await render(entry);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={`life/${entry.id}/`}
+  ogType="article"
+  publishedTime={date.toISOString()}
+>
+  <article class="article shell shell--narrow">
+    <a class="back-link" href={withBase('life/')}>
+      <span aria-hidden="true">←</span> 回到生活
+    </a>
+
+    <header class="article__header">
+      <p class="eyebrow">LIFE · 生活</p>
+      <h1 class="article__title">{title}</h1>
+      <p class="article__desc">{description}</p>
+      <p class="article__meta">
+        <time datetime={isoDate(date)}>{formatDate(date)}</time>
+        {
+          tags.map((tag) => (
+            <span class="tag">{tag}</span>
+          ))
+        }
+      </p>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="article__footer">
+      <a class="article__back" href={withBase('life/')}>
+        <span aria-hidden="true">←</span> 更多生活记录
+      </a>
+      <span class="article__end-mark" aria-hidden="true">· 完 ·</span>
+    </footer>
+
+    <CommentSection path={`life/${entry.id}`} />
+  </article>
+</BaseLayout>

@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/site';
+---
+
+<BaseLayout title="页面走丢了" description="这一页走丢了。" path="404/">
+  <section class="not-found shell">
+    <p class="eyebrow">LOST IN THE WOODS</p>
+    <p class="not-found__code" aria-hidden="true">404</p>
+    <h1 class="not-found__title">这一页走丢了</h1>
+    <p class="not-found__text">它可能被搬走了，也可能从来就不存在。</p>
+    <a class="button button--solid" href={withBase('/')}>
+      回到首页 <span aria-hidden="true">→</span>
+    </a>
+  </section>
+</BaseLayout>

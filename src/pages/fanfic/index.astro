@@ -1,0 +1,108 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatShortDate, isoDate, withBase } from '../../utils/site';
+
+const fanfics = (await getCollection('fanfic'))
+  .filter((post) => import.meta.env.DEV || !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout
+  title="同人"
+  description="把脑海里走过一遍的他们，留在这里。阅读前请留意每篇作品的分级和内容警告。"
+  path="fanfic/"
+>
+  <header class="page-hero page-hero--fanfic shell">
+    <div>
+      <p class="eyebrow">FANFIC / 02</p>
+      <h1 class="page-title">同人</h1>
+      <p class="page-lead">把脑海里走过一遍的他们，留在这里。</p>
+    </div>
+    <p class="page-hero__aside">共 {fanfics.length} 篇</p>
+  </header>
+
+  <section class="shell fanfic-section" aria-label="同人作品列表">
+    <p class="content-note">
+      阅读前请先看一眼每篇的分级和内容警告。同人作品仅为爱好者创作，与原作者及官方无关。
+    </p>
+
+    {
+      fanfics.length > 0 ? (
+        <div class="fanfic-grid">
+          {fanfics.map((post, index) => {
+            const data = post.data;
+            return (
+              <article class="fic-card">
+                <div class="fic-card__top">
+                  <span class="fic-card__index">FIC {String(index + 1).padStart(2, '0')}</span>
+                  <span class="badge badge--rating">{data.rating}</span>
+                </div>
+
+                <p class="eyebrow fic-card__fandom">{data.fandom}</p>
+                <h2 class="fic-card__title">
+                  <a href={withBase(`fanfic/${post.id}/`)}>{data.title}</a>
+                </h2>
+                <p class="fic-card__pairing">
+                  <span class="fic-card__pairing-label">CP</span>
+                  {data.pairing}
+                </p>
+                <p class="fic-card__summary">{data.description}</p>
+
+                {(data.tags.length > 0 || data.warnings.length > 0) && (
+                  <div class="fic-card__tags">
+                    {data.tags.map((tag) => (
+                      <span class="tag">{tag}</span>
+                    ))}
+                    {data.warnings.map((warning) => (
+                      <span class="tag tag--warning">! {warning}</span>
+                    ))}
+                  </div>
+                )}
+
+                <div class="fic-card__foot">
+                  <dl class="fic-card__meta">
+                    <div>
+                      <dt>状态</dt>
+                      <dd>{data.status}</dd>
+                    </div>
+                    {data.wordCount && (
+                      <div>
+                        <dt>字数</dt>
+                        <dd>{data.wordCount.toLocaleString('zh-CN')} 字</dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>更新</dt>
+                      <dd>
+                        <time datetime={isoDate(data.date)}>{formatShortDate(data.date)}</time>
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div class="fic-card__links">
+                    <a class="fic-card__more" href={withBase(`fanfic/${post.id}/`)}>
+                      阅读全文 <span aria-hidden="true">→</span>
+                    </a>
+                    {data.ao3Url && (
+                      <a
+                        class="fic-card__ao3"
+                        href={data.ao3Url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        AO3 <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <p class="empty-note">故事还在路上。</p>
+      )
+    }
+  </section>
+</BaseLayout>

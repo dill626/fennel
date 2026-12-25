@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  formatDate,
+  formatDay,
+  formatMonth,
+  isoDate,
+  withBase,
+} from '../../utils/site';
+
+const posts = (await getCollection('life'))
+  .filter((post) => import.meta.env.DEV || !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout
+  title="生活"
+  description="一些平常日子，和它们留下的回声。记录散步、食物、读过的书，以及那些值得被记住的小事。"
+  path="life/"
+>
+  <header class="page-hero shell">
+    <div>
+      <p class="eyebrow">LIFE / 01</p>
+      <h1 class="page-title">生活</h1>
+      <p class="page-lead">一些平常日子，和它们留下的回声。</p>
+    </div>
+    <p class="page-hero__aside">共 {posts.length} 篇</p>
+  </header>
+
+  <section class="shell life-list" aria-label="生活文章列表">
+    {
+      posts.length > 0 ? (
+        posts.map((post) => {
+          const date = post.data.date;
+          return (
+            <article class="life-row">
+              <a class="life-row__link" href={withBase(`life/${post.id}/`)}>
+                <time class="life-row__date" datetime={isoDate(date)} aria-hidden="true">
+                  <span class="life-row__day">{formatDay(date)}</span>
+                  <span class="life-row__month">{formatMonth(date)}</span>
+                </time>
+                <div class="life-row__body">
+                  <p class="life-row__meta">
+                    <time datetime={isoDate(date)}>{formatDate(date)}</time>
+                    {post.data.tags.length > 0 && <span aria-hidden="true">/</span>}
+                    {post.data.tags.length > 0 && (
+                      <span class="life-row__tags">{post.data.tags.join(' · ')}</span>
+                    )}
+                  </p>
+                  <h2 class="life-row__title">{post.data.title}</h2>
+                  <p class="life-row__desc">{post.data.description}</p>
+                  <p class="life-row__more">
+                    继续读 <span aria-hidden="true">→</span>
+                  </p>
+                </div>
+              </a>
+            </article>
+          );
+        })
+      ) : (
+        <p class="empty-note">还没有新的生活记录。等下一件小事发生。</p>
+      )
+    }
+  </section>
+</BaseLayout>

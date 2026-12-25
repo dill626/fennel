@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CommentSection from '../components/CommentSection.astro';
+---
+
+<BaseLayout
+  title="留言板"
+  description="路过的话，留一句话吧。"
+  path="guestbook/"
+>
+  <header class="page-hero shell">
+    <div>
+      <p class="eyebrow">GUESTBOOK / 04</p>
+      <h1 class="page-title">留言板</h1>
+      <p class="page-lead">路过的话，留一句话吧。</p>
+    </div>
+    <p class="page-hero__aside">说声你好</p>
+  </header>
+
+  <div class="shell shell--narrow guestbook">
+    <p class="content-note">
+      不用注册账号，填个昵称就能留言。留言审核后展示，请友善发言，也不要留下自己或他人的隐私信息。
+    </p>
+    <CommentSection
+      path="guestbook"
+      title="写一句想说的话"
+      hint="游客填个昵称即可，留言审核后展示。"
+    />
+  </div>
+</BaseLayout>

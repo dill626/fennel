@@ -1,0 +1,26 @@
+---
+import { site } from '../config';
+import { withBase } from '../utils/site';
+
+const currentYear = new Date().getFullYear();
+const years = currentYear > site.startYear ? `${site.startYear}–${currentYear}` : `${site.startYear}`;
+---
+
+<footer class="site-footer">
+  <div class="shell footer__inner">
+    <div class="footer__brand-block">
+      <p class="footer__title">{site.title}</p>
+      <p class="footer__line">{site.footerLine}</p>
+    </div>
+
+    <nav class="footer__nav" aria-label="页脚导航">
+      <a href={withBase('rss.xml')}>RSS 订阅</a>
+      <a href={withBase('about/')}>关于</a>
+      <a href={withBase('guestbook/')}>留言板</a>
+    </nav>
+
+    <p class="footer__small">
+      © {years} {site.title} · Built with Astro · Hosted on GitHub Pages
+    </p>
+  </div>
+</footer>

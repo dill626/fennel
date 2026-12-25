@@ -1,0 +1,41 @@
+---
+import WalineComments from './WalineComments.astro';
+
+interface Props {
+  /** 稳定的评论路径，例如 "life/hello-habitat"（不含域名和 base，日后换域名也不影响评论） */
+  path: string;
+  title?: string;
+  hint?: string;
+}
+
+const {
+  path,
+  title = '说点什么',
+  hint = '游客也可以评论，填个昵称就行。留言审核后展示。',
+} = Astro.props;
+
+const serverURL = (import.meta.env.PUBLIC_WALINE_SERVER_URL ?? '').trim().replace(/\/+$/, '');
+---
+
+<section class="comments" aria-labelledby="comments-title">
+  <header class="comments__head">
+    <p class="eyebrow">Comments</p>
+    <h2 class="comments__title" id="comments-title">{title}</h2>
+    <p class="comments__hint">{hint}</p>
+  </header>
+
+  {
+    serverURL ? (
+      <WalineComments serverURL={serverURL} path={path} />
+    ) : (
+      <div class="comments__empty">
+        <p class="comments__empty-title">评论区正在准备中</p>
+        <p>
+          {import.meta.env.DEV
+            ? '在 .env 里设置 PUBLIC_WALINE_SERVER_URL 后，这里就会出现评论区。'
+            : '稍后再来看看吧。'}
+        </p>
+      </div>
+    )
+  }
+</section>

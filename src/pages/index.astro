@@ -1,0 +1,154 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config';
+import { formatShortDate, withBase } from '../utils/site';
+
+const isVisible = (data: { draft: boolean }) => import.meta.env.DEV || !data.draft;
+
+const lifePosts = (await getCollection('life'))
+  .filter((post) => isVisible(post.data))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fanfics = (await getCollection('fanfic'))
+  .filter((post) => isVisible(post.data))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const lifeTags = [...new Set(lifePosts.flatMap((post) => post.data.tags))].slice(0, 4);
+const fanficTags = [...new Set(fanfics.flatMap((post) => post.data.tags))].slice(0, 4);
+
+const recent = [
+  ...lifePosts.map((entry) => ({
+    kind: 'life' as const,
+    kindLabel: '生活',
+    title: entry.data.title,
+    description: entry.data.description,
+    date: entry.data.date,
+    href: withBase(`life/${entry.id}/`),
+  })),
+  ...fanfics.map((entry) => ({
+    kind: 'fanfic' as const,
+    kindLabel: '同人',
+    title: entry.data.title,
+    description: entry.data.description,
+    date: entry.data.date,
+    href: withBase(`fanfic/${entry.id}/`),
+  })),
+]
+  .sort((a, b) => b.date.valueOf() - a.date.valueOf())
+  .slice(0, 4);
+
+const latestLife = lifePosts[0];
+const latestFanfic = fanfics[0];
+---
+
+<BaseLayout path="">
+  <section class="hero shell">
+    <div class="hero__main">
+      <p class="eyebrow">A SMALL CORNER ON THE INTERNET</p>
+      <h1 class="hero__title">{site.title}</h1>
+      <p class="hero__lead">{site.tagline}</p>
+      <p class="hero__intro">
+        {site.intro.split('\n').map((line) => <span class="hero__intro-line">{line}</span>)}
+      </p>
+      <div class="hero__actions">
+        <a class="button button--solid" href={withBase('life/')}>
+          读读生活 <span aria-hidden="true">→</span>
+        </a>
+        <a class="button button--line" href={withBase('fanfic/')}>
+          看看故事 <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+
+    <aside class="hero__note" aria-label="写在开头">
+      <span class="hero__note-mark" aria-hidden="true">☾</span>
+      <p class="hero__note-quote">“{site.heroNote}”</p>
+      <p class="hero__note-sign">— {site.author}</p>
+    </aside>
+  </section>
+
+  <section class="rooms shell" aria-label="两个房间">
+    <a class="room room--life" href={withBase('life/')} data-mark="生">
+      <div class="room__top">
+        <span class="room__label">01 / LIFE</span>
+        <span class="room__count">{lifePosts.length} 篇</span>
+      </div>
+      <h2 class="room__title">生活</h2>
+      <p class="room__desc">一些平常日子，和它们留下的回声。</p>
+      {
+        lifeTags.length > 0 && (
+          <ul class="room__tags">
+            {lifeTags.map((tag) => <li>{tag}</li>)}
+          </ul>
+        )
+      }
+      <div class="room__foot">
+        <span class="room__latest">{latestLife ? `最近：${latestLife.data.title}` : '还在路上'}</span>
+        <span class="room__arrow" aria-hidden="true">→</span>
+      </div>
+    </a>
+
+    <a class="room room--fanfic" href={withBase('fanfic/')} data-mark="梦">
+      <div class="room__top">
+        <span class="room__label">02 / FANFIC</span>
+        <span class="room__count">{fanfics.length} 篇</span>
+      </div>
+      <h2 class="room__title">同人</h2>
+      <p class="room__desc">把脑海里走过一遍的他们，留在这里。</p>
+      {
+        fanficTags.length > 0 && (
+          <ul class="room__tags">
+            {fanficTags.map((tag) => <li>{tag}</li>)}
+          </ul>
+        )
+      }
+      <div class="room__foot">
+        <span class="room__latest">{latestFanfic ? `最近：${latestFanfic.data.title}` : '还在路上'}</span>
+        <span class="room__arrow" aria-hidden="true">→</span>
+      </div>
+    </a>
+  </section>
+
+  <section class="recent shell" aria-labelledby="recent-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">RECENTLY</p>
+        <h2 id="recent-title">最近写下的</h2>
+      </div>
+      <a class="section-head__link" href={withBase('rss.xml')}>
+        RSS 订阅 <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    {
+      recent.length > 0 ? (
+        <ol class="recent-list">
+          {recent.map((item) => (
+            <li class={`recent-item recent-item--${item.kind}`}>
+              <a href={item.href}>
+                <span class="recent-item__kind">{item.kindLabel}</span>
+                <span class="recent-item__main">
+                  <span class="recent-item__title">{item.title}</span>
+                  <span class="recent-item__desc">{item.description}</span>
+                </span>
+                <time class="recent-item__date" datetime={item.date.toISOString().slice(0, 10)}>
+                  {formatShortDate(item.date)}
+                </time>
+                <span class="recent-item__arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="empty-note">这里还很安静。第一篇文章，正在路上。</p>
+      )
+    }
+  </section>
+
+  <aside class="home-quote shell">
+    <p class="home-quote__text">路过来过，留个脚印吧。</p>
+    <a class="home-quote__link" href={withBase('guestbook/')}>
+      去留言板坐坐 <span aria-hidden="true">→</span>
+    </a>
+  </aside>
+</BaseLayout>

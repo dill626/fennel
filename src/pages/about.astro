@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config';
+import { withBase } from '../utils/site';
+
+const socials = site.socials.filter((item) => item.href.trim().length > 0);
+const seal = site.title.slice(0, 1);
+---
+
+<BaseLayout
+  title="关于"
+  description={`关于${site.title}：这里记录平常日子，也安放写下的故事。`}
+  path="about/"
+>
+  <header class="page-hero shell">
+    <div>
+      <p class="eyebrow">ABOUT / 03</p>
+      <h1 class="page-title">关于</h1>
+      <p class="page-lead">一个记录者，和两间小屋。</p>
+    </div>
+    <p class="page-hero__aside">关于这个角落</p>
+  </header>
+
+  <section class="shell about">
+    <aside class="about__card">
+      <div class="about__seal" aria-hidden="true">{seal}</div>
+      <p class="about__name">{site.title}</p>
+      <p class="about__tagline">{site.tagline}</p>
+
+      <ul class="about__facts">
+        <li>
+          <span>正在写</span>
+          <strong>生活 · 同人</strong>
+        </li>
+        <li>
+          <span>这个站</span>
+          <strong>Astro × GitHub Pages</strong>
+        </li>
+      </ul>
+
+      <nav class="about__links" aria-label="站点链接">
+        <a href={withBase('rss.xml')}>RSS 订阅 <span aria-hidden="true">↗</span></a>
+        {socials.map((item) => (
+          <a href={item.href} target="_blank" rel="noopener noreferrer">
+            {item.label} <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </nav>
+    </aside>
+
+    <div class="about__body">
+      <p class="eyebrow">A LITTLE ABOUT ME</p>
+      <h2 class="about__heading">这里是哪里？</h2>
+      {site.about.map((paragraph) => <p>{paragraph}</p>)}
+      <p class="about__cta">
+        想留句话？<a href={withBase('guestbook/')}>去留言板坐坐 <span aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

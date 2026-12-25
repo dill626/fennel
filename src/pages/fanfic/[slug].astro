@@ -1,0 +1,128 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CommentSection from '../../components/CommentSection.astro';
+import { formatDate, isoDate, withBase } from '../../utils/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('fanfic', ({ data }) => import.meta.env.DEV || !data.draft);
+
+  return posts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'fanfic'>;
+}
+
+const { entry } = Astro.props;
+const data = entry.data;
+const { Content } = await render(entry);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  path={`fanfic/${entry.id}/`}
+  ogType="article"
+  publishedTime={data.date.toISOString()}
+>
+  <article class="article article--fic shell shell--narrow">
+    <a class="back-link" href={withBase('fanfic/')}>
+      <span aria-hidden="true">←</span> 回到同人
+    </a>
+
+    <header class="article__header">
+      <div class="fic-kicker">
+        <span class="eyebrow">FANFIC · 同人</span>
+        <span class="badge badge--rating">{data.rating}</span>
+      </div>
+      <h1 class="article__title">{data.title}</h1>
+      <p class="article__desc">{data.description}</p>
+    </header>
+
+    <aside class="fic-meta" aria-label="作品信息">
+      <dl>
+        <div class="fic-meta__item fic-meta__item--wide">
+          <dt>原作</dt>
+          <dd>{data.fandom}</dd>
+        </div>
+        <div class="fic-meta__item fic-meta__item--wide">
+          <dt>CP</dt>
+          <dd class="fic-meta__pairing">{data.pairing}</dd>
+        </div>
+        <div class="fic-meta__item">
+          <dt>分级</dt>
+          <dd>{data.rating}</dd>
+        </div>
+        <div class="fic-meta__item">
+          <dt>状态</dt>
+          <dd>{data.status}</dd>
+        </div>
+        {
+          data.wordCount && (
+            <div class="fic-meta__item">
+              <dt>字数</dt>
+              <dd>{data.wordCount.toLocaleString('zh-CN')} 字</dd>
+            </div>
+          )
+        }
+        <div class="fic-meta__item">
+          <dt>更新</dt>
+          <dd>
+            <time datetime={isoDate(data.date)}>{formatDate(data.date)}</time>
+          </dd>
+        </div>
+      </dl>
+
+      {
+        data.warnings.length > 0 && (
+          <p class="fic-meta__warnings">
+            <span>内容警告</span>
+            {data.warnings.join(' · ')}
+          </p>
+        )
+      }
+
+      {
+        data.tags.length > 0 && (
+          <div class="fic-meta__tags">
+            {data.tags.map((tag) => (
+              <span class="tag">{tag}</span>
+            ))}
+          </div>
+        )
+      }
+    </aside>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="article__footer article__footer--fic">
+      <div>
+        <p class="fic-note">
+          本文为同人创作，与原作者及官方无关。未经作者同意请勿转载。
+        </p>
+        <a class="article__back" href={withBase('fanfic/')}>
+          <span aria-hidden="true">←</span> 更多故事
+        </a>
+      </div>
+      {
+        data.ao3Url && (
+          <a class="button button--line button--small" href={data.ao3Url} target="_blank" rel="noopener noreferrer">
+            也在 AO3 阅读 <span aria-hidden="true">↗</span>
+          </a>
+        )
+      }
+    </footer>
+
+    <CommentSection
+      path={`fanfic/${entry.id}`}
+      title="读后说点什么"
+      hint="喜欢的话就留一句吧。游客填个昵称即可，留言审核后展示。"
+    />
+  </article>
+</BaseLayout>
