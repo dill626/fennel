@@ -12,21 +12,34 @@ export function absoluteUrl(path: string, origin: URL | string): string {
   return new URL(withBase(path), origin).href;
 }
 
+/** 站点日期按北京时间显示/比较。文章 date 带时区时也能显示正确的日期。 */
+export const SITE_TIME_ZONE = 'Asia/Shanghai';
+
 const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
-  timeZone: 'UTC',
+  timeZone: SITE_TIME_ZONE,
 });
 const shortDateFormatter = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
-  timeZone: 'UTC',
+  timeZone: SITE_TIME_ZONE,
 });
 const monthFormatter = new Intl.DateTimeFormat('en-US', {
   month: 'short',
-  timeZone: 'UTC',
+  timeZone: SITE_TIME_ZONE,
+});
+const dayFormatter = new Intl.DateTimeFormat('en-US', {
+  day: '2-digit',
+  timeZone: SITE_TIME_ZONE,
+});
+const isoDateFormatter = new Intl.DateTimeFormat('en-CA', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  timeZone: SITE_TIME_ZONE,
 });
 
 /** 2026年12月20日 */
@@ -41,7 +54,7 @@ export function formatShortDate(date: Date): string {
 
 /** 20 */
 export function formatDay(date: Date): string {
-  return String(date.getUTCDate()).padStart(2, '0');
+  return dayFormatter.format(date);
 }
 
 /** DEC */
@@ -51,5 +64,5 @@ export function formatMonth(date: Date): string {
 
 /** 2026-12-20，用于 <time datetime> */
 export function isoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
+  return isoDateFormatter.format(date);
 }

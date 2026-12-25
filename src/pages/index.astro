@@ -8,10 +8,10 @@ const isVisible = (data: { draft: boolean }) => import.meta.env.DEV || !data.dra
 
 const lifePosts = (await getCollection('life'))
   .filter((post) => isVisible(post.data))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id));
 const fanfics = (await getCollection('fanfic'))
   .filter((post) => isVisible(post.data))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id));
 
 const lifeTags = [...new Set(lifePosts.flatMap((post) => post.data.tags))].slice(0, 4);
 const fanficTags = [...new Set(fanfics.flatMap((post) => post.data.tags))].slice(0, 4);
@@ -19,6 +19,7 @@ const fanficTags = [...new Set(fanfics.flatMap((post) => post.data.tags))].slice
 const recent = [
   ...lifePosts.map((entry) => ({
     kind: 'life' as const,
+    id: entry.id,
     kindLabel: '生活',
     title: entry.data.title,
     description: entry.data.description,
@@ -27,6 +28,7 @@ const recent = [
   })),
   ...fanfics.map((entry) => ({
     kind: 'fanfic' as const,
+    id: entry.id,
     kindLabel: '同人',
     title: entry.data.title,
     description: entry.data.description,
@@ -34,7 +36,7 @@ const recent = [
     href: withBase(`fanfic/${entry.id}/`),
   })),
 ]
-  .sort((a, b) => b.date.valueOf() - a.date.valueOf())
+  .sort((a, b) => b.date.valueOf() - a.date.valueOf() || b.id.localeCompare(a.id))
   .slice(0, 4);
 
 const latestLife = lifePosts[0];

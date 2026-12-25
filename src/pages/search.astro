@@ -1,0 +1,291 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/site';
+
+const indexUrl = withBase('search-index.json');
+---
+
+<BaseLayout
+  title="搜索"
+  description="在茴香地的生活和同人文章里搜索标题、正文、标签、原作和 CP。"
+  path="search/"
+>
+  <header class="page-hero shell">
+    <div>
+      <p class="eyebrow">SEARCH</p>
+      <h1 class="page-title">搜一搜</h1>
+      <p class="page-lead">找一篇想重读的文章，或者顺着一句话、一个标签、一对 CP 翻下去。</p>
+    </div>
+    <p class="page-hero__aside">全站搜索</p>
+  </header>
+
+  <section class="shell shell--narrow search-page" aria-label="全站搜索">
+    <form
+      class="search-form"
+      id="search-form"
+      role="search"
+      action={withBase('search/')}
+      method="get"
+      data-index-url={indexUrl}
+    >
+      <label class="sr-only" for="search-input">搜索文章</label>
+      <input
+        class="search-form__input"
+        id="search-input"
+        name="q"
+        type="search"
+        placeholder="搜标题、正文、标签、原作、CP…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="button button--solid search-form__button" type="submit">搜索</button>
+    </form>
+
+    <p class="search-tip">
+      可以搜标题、正文、标签、原作和 CP。多个词用空格分开，会同时匹配；例如
+      <span>花吐症 维尔汀</span> 或 <span>tk14</span>。
+    </p>
+
+    <p class="search-status" id="search-status" role="status" aria-live="polite">
+      正在准备搜索…
+    </p>
+    <div class="search-results" id="search-results"></div>
+    <noscript>
+      <p class="search-status">搜索需要开启 JavaScript。</p>
+    </noscript>
+  </section>
+</BaseLayout>
+
+<script>
+  interface SearchDoc {
+    section: 'life' | 'fanfic';
+    sectionLabel: string;
+    title: string;
+    description: string;
+    date: string;
+    dateLabel: string;
+    tags: string[];
+    fandom?: string;
+    pairing?: string;
+    url: string;
+    body: string;
+  }
+
+  const form = document.querySelector<HTMLFormElement>('#search-form');
+  const input = document.querySelector<HTMLInputElement>('#search-input');
+  const statusEl = document.querySelector<HTMLElement>('#search-status');
+  const resultsEl = document.querySelector<HTMLElement>('#search-results');
+  const indexUrl = form?.dataset.indexUrl;
+
+  if (form && input && statusEl && resultsEl && indexUrl) {
+    const statusNode: HTMLElement = statusEl;
+    const resultsNode: HTMLElement = resultsEl;
+    let docs: SearchDoc[] = [];
+    let debounceTimer: number | undefined;
+
+    const normalize = (value: string) => value.normalize('NFKC').toLowerCase();
+    const termsOf = (query: string) => [
+      ...new Set(
+        normalize(query)
+          .split(/\s+/)
+          .filter(Boolean),
+      ),
+    ];
+    const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    function scoreDoc(doc: SearchDoc, terms: string[]): number {
+      const title = normalize(doc.title);
+      const description = normalize(doc.description);
+      const tags = normalize(doc.tags.join(' '));
+      const fandom = normalize(doc.fandom ?? '');
+      const pairing = normalize(doc.pairing ?? '');
+      const body = normalize(doc.body);
+      const section = normalize(doc.sectionLabel);
+      let score = 0;
+
+      for (const term of terms) {
+        let matched = false;
+        if (title.includes(term)) {
+          score += 100;
+          matched = true;
+        }
+        if (description.includes(term)) {
+          score += 35;
+          matched = true;
+        }
+        if (tags.includes(term)) {
+          score += 50;
+          matched = true;
+        }
+        if (fandom.includes(term) || pairing.includes(term)) {
+          score += 30;
+          matched = true;
+        }
+        if (body.includes(term)) {
+          score += 8;
+          matched = true;
+        }
+        if (section.includes(term)) {
+          score += 3;
+          matched = true;
+        }
+        if (!matched) return -1;
+      }
+
+      return score;
+    }
+
+    function appendHighlighted(parent: HTMLElement, text: string, terms: string[]): void {
+      const sortedTerms = [...terms].sort((a, b) => b.length - a.length);
+      if (sortedTerms.length === 0) {
+        parent.append(text);
+        return;
+      }
+      const pattern = new RegExp(`(${sortedTerms.map(escapeRegExp).join('|')})`, 'gi');
+      for (const part of text.split(pattern)) {
+        if (!part) continue;
+        if (sortedTerms.some((term) => part.toLowerCase() === term)) {
+          const mark = document.createElement('mark');
+          mark.textContent = part;
+          parent.append(mark);
+        } else {
+          parent.append(part);
+        }
+      }
+    }
+
+    function snippetFor(doc: SearchDoc, terms: string[]): string {
+      const text = doc.body || doc.description;
+      if (!text) return '';
+      const lower = text.toLowerCase();
+      let firstIndex = -1;
+      for (const term of terms) {
+        const index = lower.indexOf(term);
+        if (index >= 0 && (firstIndex < 0 || index < firstIndex)) firstIndex = index;
+      }
+      if (firstIndex < 0) return text.length > 130 ? `${text.slice(0, 130)}…` : text;
+      const start = Math.max(0, firstIndex - 38);
+      const end = Math.min(text.length, firstIndex + 104);
+      return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
+    }
+
+    function makeResult(doc: SearchDoc, terms: string[]): HTMLElement {
+      const article = document.createElement('article');
+      article.className = 'search-result';
+
+      const meta = document.createElement('p');
+      meta.className = 'search-result__meta';
+      const section = document.createElement('span');
+      section.className = 'search-result__section';
+      section.textContent = doc.sectionLabel;
+      const time = document.createElement('time');
+      time.dateTime = doc.date;
+      time.textContent = doc.dateLabel;
+      meta.append(section, ' · ', time);
+      if (doc.fandom) {
+        const fandom = document.createElement('span');
+        fandom.textContent = doc.fandom;
+        meta.append(' · ', fandom);
+      }
+      article.append(meta);
+
+      const heading = document.createElement('h2');
+      heading.className = 'search-result__title';
+      const link = document.createElement('a');
+      link.href = doc.url;
+      link.textContent = doc.title;
+      heading.append(link);
+      article.append(heading);
+
+      const description = document.createElement('p');
+      description.className = 'search-result__desc';
+      appendHighlighted(description, doc.description, terms);
+      article.append(description);
+
+      const snippet = snippetFor(doc, terms);
+      if (snippet && snippet !== doc.description) {
+        const snippetEl = document.createElement('p');
+        snippetEl.className = 'search-result__snippet';
+        appendHighlighted(snippetEl, snippet, terms);
+        article.append(snippetEl);
+      }
+
+      if (doc.tags.length > 0) {
+        const tags = document.createElement('p');
+        tags.className = 'search-result__tags';
+        tags.textContent = doc.tags.map((tag) => `#${tag}`).join('  ');
+        article.append(tags);
+      }
+
+      return article;
+    }
+
+    function runSearch(query: string): void {
+      const terms = termsOf(query.trim());
+      resultsNode.replaceChildren();
+
+      if (terms.length === 0) {
+        statusNode.textContent = `共 ${docs.length} 篇文章，输入关键词开始搜索。`;
+        return;
+      }
+
+      const results = docs
+        .map((doc) => ({ doc, score: scoreDoc(doc, terms) }))
+        .filter((result) => result.score >= 0)
+        .sort(
+          (a, b) =>
+            b.score - a.score ||
+            b.doc.date.localeCompare(a.doc.date) ||
+            a.doc.title.localeCompare(b.doc.title, 'zh-CN'),
+        );
+
+      if (results.length === 0) {
+        statusNode.textContent = `没有找到和「${query.trim()}」相关的文章。换个词试试，或者搜标签、CP、原作。`;
+        return;
+      }
+
+      statusNode.textContent = `找到 ${results.length} 篇文章：`;
+      resultsNode.append(...results.map(({ doc }) => makeResult(doc, terms)));
+    }
+
+    function updateUrl(query: string): void {
+      const url = new URL(window.location.href);
+      if (query) url.searchParams.set('q', query);
+      else url.searchParams.delete('q');
+      window.history.replaceState(null, '', url);
+    }
+
+    const initialQuery = new URLSearchParams(window.location.search).get('q') ?? '';
+    input.value = initialQuery;
+
+    fetch(indexUrl)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json() as Promise<SearchDoc[]>;
+      })
+      .then((data) => {
+        docs = data;
+        runSearch(input.value);
+      })
+      .catch((error) => {
+        console.error('搜索索引加载失败', error);
+        statusNode.textContent = '搜索索引加载失败，请刷新页面再试。';
+      });
+
+    input.addEventListener('input', () => {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => {
+        const query = input.value.trim();
+        updateUrl(query);
+        runSearch(input.value);
+      }, 130);
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const query = input.value.trim();
+      updateUrl(query);
+      runSearch(input.value);
+    });
+  }
+</script>

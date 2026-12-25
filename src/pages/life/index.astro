@@ -11,7 +11,7 @@ import {
 
 const posts = (await getCollection('life'))
   .filter((post) => import.meta.env.DEV || !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id));
 ---
 
 <BaseLayout

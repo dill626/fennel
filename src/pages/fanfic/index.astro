@@ -1,11 +1,21 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatShortDate, isoDate, withBase } from '../../utils/site';
+import FanficCard from '../../components/FanficCard.astro';
+import { withBase } from '../../utils/site';
+import { fanficTagPath } from '../../utils/tags';
 
 const fanfics = (await getCollection('fanfic'))
   .filter((post) => import.meta.env.DEV || !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id));
+
+const tagCounts = new Map<string, number>();
+for (const post of fanfics) {
+  for (const tag of post.data.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+}
+const tagStats = [...tagCounts.entries()]
+  .map(([tag, count]) => ({ tag, count }))
+  .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'));
 ---
 
 <BaseLayout
@@ -28,77 +38,38 @@ const fanfics = (await getCollection('fanfic'))
     </p>
 
     {
+      tagStats.length > 0 && (
+        <nav class="tag-cloud" aria-label="同人标签">
+          <div class="tag-cloud__head">
+            <span class="eyebrow">TAGS</span>
+            <a class="tag-cloud__all" href={withBase('fanfic/tags/')}>
+              全部标签 <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <ul class="tag-cloud__list">
+            {tagStats.map(({ tag, count }) => (
+              <li>
+                <a
+                  class="tag tag--link"
+                  href={withBase(fanficTagPath(tag))}
+                  aria-label={`查看标签「${tag}」下的所有同人文章`}
+                >
+                  {tag}
+                  <span class="tag__count">{count}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+
+    {
       fanfics.length > 0 ? (
         <div class="fanfic-grid">
-          {fanfics.map((post, index) => {
-            const data = post.data;
-            return (
-              <article class="fic-card">
-                <div class="fic-card__top">
-                  <span class="fic-card__index">FIC {String(index + 1).padStart(2, '0')}</span>
-                  <span class="badge badge--rating">{data.rating}</span>
-                </div>
-
-                <p class="eyebrow fic-card__fandom">{data.fandom}</p>
-                <h2 class="fic-card__title">
-                  <a href={withBase(`fanfic/${post.id}/`)}>{data.title}</a>
-                </h2>
-                <p class="fic-card__pairing">
-                  <span class="fic-card__pairing-label">CP</span>
-                  {data.pairing}
-                </p>
-                <p class="fic-card__summary">{data.description}</p>
-
-                {(data.tags.length > 0 || data.warnings.length > 0) && (
-                  <div class="fic-card__tags">
-                    {data.tags.map((tag) => (
-                      <span class="tag">{tag}</span>
-                    ))}
-                    {data.warnings.map((warning) => (
-                      <span class="tag tag--warning">! {warning}</span>
-                    ))}
-                  </div>
-                )}
-
-                <div class="fic-card__foot">
-                  <dl class="fic-card__meta">
-                    <div>
-                      <dt>状态</dt>
-                      <dd>{data.status}</dd>
-                    </div>
-                    {data.wordCount && (
-                      <div>
-                        <dt>字数</dt>
-                        <dd>{data.wordCount.toLocaleString('zh-CN')} 字</dd>
-                      </div>
-                    )}
-                    <div>
-                      <dt>更新</dt>
-                      <dd>
-                        <time datetime={isoDate(data.date)}>{formatShortDate(data.date)}</time>
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <div class="fic-card__links">
-                    <a class="fic-card__more" href={withBase(`fanfic/${post.id}/`)}>
-                      阅读全文 <span aria-hidden="true">→</span>
-                    </a>
-                    {data.ao3Url && (
-                      <a
-                        class="fic-card__ao3"
-                        href={data.ao3Url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        AO3 <span aria-hidden="true">↗</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+          {fanfics.map((post, index) => (
+            <FanficCard post={post} index={index} />
+          ))}
         </div>
       ) : (
         <p class="empty-note">故事还在路上。</p>

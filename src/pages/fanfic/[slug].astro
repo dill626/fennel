@@ -3,6 +3,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CommentSection from '../../components/CommentSection.astro';
 import { formatDate, isoDate, withBase } from '../../utils/site';
+import { fanficTagPath } from '../../utils/tags';
 
 export async function getStaticPaths() {
   const posts = await getCollection('fanfic', ({ data }) => import.meta.env.DEV || !data.draft);
@@ -90,7 +91,13 @@ const { Content } = await render(entry);
         data.tags.length > 0 && (
           <div class="fic-meta__tags">
             {data.tags.map((tag) => (
-              <span class="tag">{tag}</span>
+              <a
+                class="tag tag--link"
+                href={withBase(fanficTagPath(tag))}
+                aria-label={`查看标签「${tag}」下的所有同人文章`}
+              >
+                {tag}
+              </a>
             ))}
           </div>
         )

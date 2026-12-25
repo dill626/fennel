@@ -1,0 +1,88 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatShortDate, isoDate, withBase } from '../utils/site';
+import { fanficTagPath } from '../utils/tags';
+
+interface Props {
+  post: CollectionEntry<'fanfic'>;
+  index?: number;
+}
+
+const { post, index } = Astro.props;
+const data = post.data;
+---
+
+<article class="fic-card">
+  <div class="fic-card__top">
+    {typeof index === 'number' && (
+      <span class="fic-card__index">FIC {String(index + 1).padStart(2, '0')}</span>
+    )}
+    <span class="badge badge--rating">{data.rating}</span>
+  </div>
+
+  <p class="eyebrow fic-card__fandom">{data.fandom}</p>
+  <h2 class="fic-card__title">
+    <a href={withBase(`fanfic/${post.id}/`)}>{data.title}</a>
+  </h2>
+  <p class="fic-card__pairing">
+    <span class="fic-card__pairing-label">CP</span>
+    {data.pairing}
+  </p>
+  <p class="fic-card__summary">{data.description}</p>
+
+  {
+    (data.tags.length > 0 || data.warnings.length > 0) && (
+      <div class="fic-card__tags">
+        {data.tags.map((tag) => (
+          <a
+            class="tag tag--link"
+            href={withBase(fanficTagPath(tag))}
+            aria-label={`查看标签「${tag}」下的所有同人文章`}
+          >
+            {tag}
+          </a>
+        ))}
+        {data.warnings.map((warning) => (
+          <span class="tag tag--warning">! {warning}</span>
+        ))}
+      </div>
+    )
+  }
+
+  <div class="fic-card__foot">
+    <dl class="fic-card__meta">
+      <div>
+        <dt>状态</dt>
+        <dd>{data.status}</dd>
+      </div>
+      {data.wordCount && (
+        <div>
+          <dt>字数</dt>
+          <dd>{data.wordCount.toLocaleString('zh-CN')} 字</dd>
+        </div>
+      )}
+      <div>
+        <dt>更新</dt>
+        <dd>
+          <time datetime={isoDate(data.date)}>{formatShortDate(data.date)}</time>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="fic-card__links">
+      <a class="fic-card__more" href={withBase(`fanfic/${post.id}/`)}>
+        阅读全文 <span aria-hidden="true">→</span>
+      </a>
+      {data.ao3Url && (
+        <a
+          class="fic-card__ao3"
+          href={data.ao3Url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          AO3 <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+  </div>
+</article>

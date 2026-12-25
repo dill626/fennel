@@ -13,6 +13,7 @@
 - 首页、生活列表、同人列表、文章详情、关于、留言板、404 页面
 - 同人元信息：原作、CP、分级、内容警告、连载状态、字数、标签、AO3 链接
 - 每篇文章下方和留言板里的 giscus 评论区（用 GitHub 账号登录即可评论；配置方法见 [docs/COMMENTS.md](docs/COMMENTS.md)）
+- 同人标签页（点标签看该标签下的全部同人文章）和全站搜索（标题、正文、标签、原作、CP 都能搜）
 - RSS（`/rss.xml`）、sitemap（`/sitemap.xml`）、robots.txt、Open Graph / Twitter 分享卡片
 - 手机适配、明暗两种配色
 - GitHub Pages 自动部署；项目仓库、用户仓库、Organization 仓库都能自动适配路径（见 [docs/GITHUB.md](docs/GITHUB.md)）

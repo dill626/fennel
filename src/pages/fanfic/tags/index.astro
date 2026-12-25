@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { withBase } from '../../../utils/site';
+import { fanficTagPath } from '../../../utils/tags';
+
+const fanfics = (await getCollection('fanfic')).filter(
+  (post) => import.meta.env.DEV || !post.data.draft,
+);
+const tagCounts = new Map<string, number>();
+for (const post of fanfics) {
+  for (const tag of post.data.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+}
+const tags = [...tagCounts.entries()]
+  .map(([tag, count]) => ({ tag, count }))
+  .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'));
+---
+
+<BaseLayout
+  title="同人标签"
+  description="按标签浏览茴香地的同人文章。"
+  path="fanfic/tags/"
+>
+  <header class="page-hero page-hero--fanfic shell">
+    <div>
+      <p class="eyebrow">FANFIC / TAGS</p>
+      <h1 class="page-title">全部标签</h1>
+      <p class="page-lead">点一个标签，看看相关的故事。</p>
+    </div>
+    <p class="page-hero__aside">共 {tags.length} 个标签</p>
+  </header>
+
+  <section class="shell fanfic-section" aria-label="同人标签列表">
+    <div class="tag-page__nav">
+      <a class="back-link" href={withBase('fanfic/')}>
+        <span aria-hidden="true">←</span> 回到同人
+      </a>
+    </div>
+
+    {
+      tags.length > 0 ? (
+        <ul class="tag-index">
+          {tags.map(({ tag, count }) => (
+            <li>
+              <a class="tag-index__link" href={withBase(fanficTagPath(tag))}>
+                <span class="tag-index__name">#{tag}</span>
+                <span class="tag-index__count">
+                  {count} 篇 <span aria-hidden="true">→</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty-note">还没有标签。</p>
+      )
+    }
+  </section>
+</BaseLayout>

@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FanficCard from '../../../components/FanficCard.astro';
+import { withBase } from '../../../utils/site';
+import { fanficTagSlug } from '../../../utils/tags';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('fanfic', ({ data }) => import.meta.env.DEV || !data.draft);
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag: fanficTagSlug(tag) },
+    props: { tag },
+  }));
+}
+
+interface Props {
+  tag: string;
+}
+
+const { tag } = Astro.props;
+const posts = (await getCollection('fanfic'))
+  .filter((post) => (import.meta.env.DEV || !post.data.draft) && post.data.tags.includes(tag))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id));
+const path = `fanfic/tags/${fanficTagSlug(tag)}/`;
+---
+
+<BaseLayout
+  title={`标签：${tag}`}
+  description={`同人文章里带有「${tag}」标签的全部作品。`}
+  path={path}
+>
+  <header class="page-hero page-hero--fanfic shell">
+    <div>
+      <p class="eyebrow">FANFIC / TAG</p>
+      <p class="tag-page__label">标签</p>
+      <h1 class="page-title">#{tag}</h1>
+      <p class="page-lead">这个标签下的全部同人文章。</p>
+    </div>
+    <p class="page-hero__aside">共 {posts.length} 篇</p>
+  </header>
+
+  <section class="shell fanfic-section" aria-label={`标签 ${tag} 下的同人文章`}>
+    <div class="tag-page__nav">
+      <a class="back-link" href={withBase('fanfic/')}>
+        <span aria-hidden="true">←</span> 回到同人
+      </a>
+      <a class="tag-page__all" href={withBase('fanfic/tags/')}>全部标签</a>
+    </div>
+
+    {
+      posts.length > 0 ? (
+        <div class="fanfic-grid">
+          {posts.map((post, index) => (
+            <FanficCard post={post} index={index} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty-note">这个标签下还没有文章。</p>
+      )
+    }
+  </section>
+</BaseLayout>

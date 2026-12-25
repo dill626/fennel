@@ -1,7 +1,7 @@
 ---
 title: "hello world"
 description: "新站建成"
-date: 2026-12-25
+date: 2026-12-25T13:46:03+08:00
 tags:
   - 日常
 draft: false

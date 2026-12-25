@@ -1810,6 +1810,272 @@ a {
   font-size: 0.95rem;
 }
 
+/* ---------- fanfic tags ---------- */
+
+.tag--link {
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.tag--link:hover,
+.tag--link:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tag__count {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 0.62rem;
+  line-height: 1;
+}
+
+.tag-cloud {
+  margin: 0 0 clamp(26px, 4vw, 38px);
+  padding: 18px 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.tag-cloud__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.tag-cloud__all,
+.tag-page__all {
+  color: var(--muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  transition: color 0.2s ease;
+}
+
+.tag-cloud__all:hover,
+.tag-page__all:hover {
+  color: var(--accent);
+}
+
+.tag-cloud__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-page__label {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-style: italic;
+}
+
+.tag-page__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.tag-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-index__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.tag-index__link:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.tag-index__name {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+}
+
+.tag-index__count {
+  color: var(--muted);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+/* ---------- site search ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.search-page {
+  padding-bottom: clamp(64px, 9vw, 110px);
+}
+
+.search-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-form__input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 15px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--card);
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  line-height: 1.5;
+}
+
+.search-form__input::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.search-form__input:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+.search-form__button {
+  flex-shrink: 0;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+.search-tip {
+  margin: 16px 4px 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.8;
+}
+
+.search-tip span {
+  padding: 2px 7px;
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--paper-deep);
+  font-size: 0.8rem;
+}
+
+.search-status {
+  margin: 28px 2px 14px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.search-results {
+  display: grid;
+  gap: 14px;
+}
+
+.search-result {
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.search-result__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.07em;
+}
+
+.search-result__section {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.search-result__title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.search-result__title a {
+  transition: color 0.2s ease;
+}
+
+.search-result__title a:hover {
+  color: var(--accent);
+}
+
+.search-result__desc {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+
+.search-result__snippet {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.8;
+}
+
+.search-result__tags {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.search-result mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  color: var(--ink);
+  background: var(--rose-soft);
+}
+
 /* =========================================================
    responsive
    ========================================================= */
@@ -2023,6 +2289,27 @@ a {
     height: 78px;
     border-radius: 20px;
     font-size: 2.4rem;
+  }
+
+  .search-form {
+    gap: 8px;
+  }
+
+  .search-form__input {
+    padding: 13px 18px;
+    font-size: 1rem;
+  }
+
+  .search-form__button {
+    padding: 12px 18px;
+  }
+
+  .search-result {
+    padding: 18px 18px 20px;
+  }
+
+  .tag-cloud {
+    padding: 16px 18px 18px;
   }
 }
 
