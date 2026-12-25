@@ -15,11 +15,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import net from 'node:net';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { fetch as proxyFetch, ProxyAgent } from 'undici';
+import { slug as githubSlug } from 'github-slugger';
 
 const require = createRequire(import.meta.url);
 
@@ -42,6 +43,7 @@ const AUTH_FILE = path.join(
   'FennelStudio',
   'auth.json',
 );
+const STUDIO_STATE_FILE = path.join(path.dirname(AUTH_FILE), 'studio.json');
 
 const args = process.argv.slice(2);
 const noOpen = args.includes('--no-open');
@@ -49,7 +51,9 @@ const preferredStudioPort = Number(process.env.FENNEL_STUDIO_PORT || 4310);
 
 let astroProcess = null;
 let astroPort = null;
+let astroOrigin = null;
 let astroReady = false;
+let astroOwned = false;
 let astroStartError = null;
 let shuttingDown = false;
 const astroLogs = [];
@@ -455,7 +459,7 @@ function filenameHints(fileName) {
   const stem = fileName.replace(/\.md$/i, '');
   const hints = [];
   if (!/^[a-z0-9][a-z0-9-]*$/.test(stem)) {
-    hints.push('标题栏里的文件名会成为网址的一部分；建议用英文小写 + 连字符（例如 my-new-post.md），中文或空格会让网址变长。');
+    hints.push('文件名会成为网址的一部分（会自动转成小写 slug）。建议用英文小写 + 连字符，例如 my-new-post.md。');
   }
   if (!fileName.toLowerCase().endsWith('.md')) {
     hints.push('文件名需要以 .md 结尾。');
@@ -580,8 +584,10 @@ async function stageArticle(body) {
   fs.mkdirSync(path.dirname(fullPath), { recursive: true });
   fs.writeFileSync(fullPath, content, 'utf8');
 
-  const previewPath = `/${prefix}/${encodeURIComponent(fileName.slice(0, -3))}/`;
-  const previewBase = `http://127.0.0.1:${astroPort}${previewPath}`;
+  // Astro's glob loader turns entry filenames into github-slugger IDs
+  // (Hanahaki.md -> "hanahaki"), so preview URLs must use the same slug.
+  const previewPath = `/${prefix}/${encodeURIComponent(githubSlug(fileName.slice(0, -3)))}/`;
+  const previewBase = `${astroOrigin}${previewPath}`;
   const previewReady = await waitForPreview(previewBase);
   const previewUrl = `${previewBase}?v=${Date.now()}`;
 
@@ -706,12 +712,58 @@ function getFreePort() {
   });
 }
 
+function findExistingAstroInfo() {
+  try {
+    const output = execFileSync(process.execPath, [ASTRO_BIN, 'dev', 'status'], {
+      cwd: PROJECT_ROOT,
+      encoding: 'utf8',
+      timeout: 10000,
+      windowsHide: true,
+      env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', NO_COLOR: '1' },
+    });
+    const match = String(output).match(/http:\/\/[^\s)]+/i);
+    if (!match) return null;
+    const url = new URL(match[0]);
+    return { origin: url.origin, port: Number(url.port) };
+  } catch {
+    return null;
+  }
+}
+
 async function startAstro() {
   try {
     if (!fs.existsSync(ASTRO_BIN)) {
       throw new Error('找不到 Astro。请先在项目里运行 pnpm install。');
     }
+
+    // Astro 7 allows only one dev server per project. If one is already running
+    // (e.g. an old studio window or `preview.cmd`), reuse it instead of spawning
+    // a second server that would immediately exit with code 1.
+    const existing = findExistingAstroInfo();
+    if (existing) {
+      astroPort = existing.port;
+      astroOrigin = existing.origin;
+      astroOwned = false;
+      try {
+        const response = await fetch(`${astroOrigin}/`, {
+          signal: AbortSignal.timeout(2000),
+        });
+        if (response.ok) {
+          astroReady = true;
+          astroStartError = null;
+          log(`reusing preview server at ${astroOrigin}`);
+          return;
+        }
+      } catch {
+        // fall through to the readable error below
+      }
+      astroStartError = `检测到已有预览服务在 ${astroOrigin}，但它暂时没有响应。请关掉旧的预览窗口后再试。`;
+      return;
+    }
+
     astroPort = await getFreePort();
+    astroOrigin = `http://127.0.0.1:${astroPort}`;
+    astroOwned = true;
     astroProcess = spawn(
       process.execPath,
       [ASTRO_BIN, 'dev', '--port', String(astroPort), '--host', '127.0.0.1'],
@@ -739,13 +791,13 @@ async function startAstro() {
     for (let i = 0; i < 90; i++) {
       if (astroProcess.exitCode !== null) break;
       try {
-        const response = await fetch(`http://127.0.0.1:${astroPort}/`, {
+        const response = await fetch(`${astroOrigin}/`, {
           signal: AbortSignal.timeout(1200),
         });
         if (response.ok) {
           astroReady = true;
           astroStartError = null;
-          log(`preview ready at http://127.0.0.1:${astroPort}`);
+          log(`preview ready at ${astroOrigin}`);
           return;
         }
       } catch {
@@ -763,7 +815,7 @@ async function startAstro() {
 }
 
 function stopAstro() {
-  if (!astroProcess || astroProcess.exitCode !== null) return;
+  if (!astroOwned || !astroProcess || astroProcess.exitCode !== null) return;
   try {
     astroProcess.kill();
   } catch {
@@ -804,6 +856,7 @@ function statusPayload() {
   return {
     ok: true,
     app: {
+      studio: 'fennel-studio',
       repo: `${OWNER}/${REPO}`,
       repoUrl: REPO_URL,
       liveUrl: LIVE_URL,
@@ -812,6 +865,7 @@ function statusPayload() {
     preview: {
       ready: astroReady,
       port: astroPort,
+      origin: astroOrigin,
       error: astroStartError,
       logs: astroStartError ? astroLogs.slice(-6) : [],
     },
@@ -926,6 +980,48 @@ function openBrowser(url) {
   }
 }
 
+function saveStudioState(url) {
+  try {
+    fs.mkdirSync(path.dirname(STUDIO_STATE_FILE), { recursive: true });
+    fs.writeFileSync(
+      STUDIO_STATE_FILE,
+      JSON.stringify({
+        url,
+        port: Number(new URL(url).port),
+        pid: process.pid,
+        startedAt: Date.now(),
+      }),
+    );
+  } catch {
+    // not critical
+  }
+}
+
+function removeStudioState() {
+  try {
+    const saved = JSON.parse(fs.readFileSync(STUDIO_STATE_FILE, 'utf8'));
+    if (saved.pid === process.pid) fs.unlinkSync(STUDIO_STATE_FILE);
+  } catch {
+    // no state file or someone else's state file
+  }
+}
+
+async function findExistingStudioUrl() {
+  try {
+    const saved = JSON.parse(fs.readFileSync(STUDIO_STATE_FILE, 'utf8'));
+    if (!saved.url) return null;
+    const response = await fetch(`${saved.url.replace(/\/+$/, '')}/api/status`, {
+      signal: AbortSignal.timeout(1800),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (data?.ok && data.app?.studio === 'fennel-studio') return saved.url;
+  } catch {
+    // stale state file
+  }
+  return null;
+}
+
 async function listenOnFreeStudioPort() {
   for (let port = preferredStudioPort; port < preferredStudioPort + 30; port++) {
     const ok = await new Promise((resolve) => {
@@ -944,6 +1040,7 @@ async function listenOnFreeStudioPort() {
     });
     if (ok) {
       const url = `http://127.0.0.1:${port}/`;
+      saveStudioState(url);
       log(`Fennel Studio: ${url}`);
       log('Keep this window open. Press Ctrl+C to stop.');
       if (!noOpen) openBrowser(url);
@@ -958,6 +1055,7 @@ function shutdown() {
   shuttingDown = true;
   if (authPollTimer) clearTimeout(authPollTimer);
   stopAstro();
+  removeStudioState();
   try {
     server.close();
   } catch {
@@ -980,6 +1078,12 @@ process.on('SIGHUP', () => {
 process.on('exit', shutdown);
 
 try {
+  const existingStudio = await findExistingStudioUrl();
+  if (existingStudio) {
+    log(`Studio is already running at ${existingStudio} — opening the existing one.`);
+    if (!noOpen) openBrowser(existingStudio);
+    process.exit(0);
+  }
   await listenOnFreeStudioPort();
   startAstro(); // deliberately not awaited: the studio UI can show a loading state
 } catch (error) {

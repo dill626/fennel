@@ -722,6 +722,7 @@ code {
 .preview-panel {
   position: sticky;
   top: 78px;
+  scroll-margin-top: 82px;
   display: flex;
   flex-direction: column;
   height: calc(100vh - 104px);
@@ -777,6 +778,8 @@ code {
 }
 
 .preview-frame {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;

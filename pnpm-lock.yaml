@@ -20,6 +20,9 @@ importers:
       astro:
         specifier: ^7.5.3
         version: 7.5.3(yaml@2.9.1)
+      github-slugger:
+        specifier: 2.0.0
+        version: 2.0.0
       undici:
         specifier: 8.14.1
         version: 8.14.1

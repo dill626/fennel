@@ -115,6 +115,8 @@ function absoluteLiveUrl(previewPath) {
 }
 
 function localPreviewUrl(previewPath) {
+  const origin = serverStatus?.preview?.origin;
+  if (origin) return new URL(previewPath, origin).href;
   const port = serverStatus?.preview?.port;
   if (!port) return previewPath;
   return `${location.protocol}//${location.hostname}:${port}${previewPath}`;
@@ -432,6 +434,11 @@ async function handleFile(file) {
   staged = result.data.staged;
   renderStaged();
   showToast(`已识别为${staged.sectionLabel}文章，本地预览已更新。`);
+  if (window.innerWidth <= 1080) {
+    setTimeout(() => {
+      els.previewPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 250);
+  }
 }
 
 els.dropzone.addEventListener('click', (event) => {
