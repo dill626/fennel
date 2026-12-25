@@ -6,7 +6,7 @@ fandom: 重返未来：1999
 pairing: 维尔汀 × 十四行诗
 rating: 全年龄
 status: 已完结
-wordCount: 2020
+wordCount: 1795
 warnings: []
 tags:
   - tk14
