@@ -1,0 +1,39 @@
+---
+interface Props {
+  /** 稳定的评论路径，例如 "life/hello-world"、"fanfic/hanahaki"、"guestbook" */
+  path: string;
+}
+
+const { path } = Astro.props;
+
+// giscus 评论由 GitHub Discussions 提供：
+// - 仓库、分类和两个 ID 来自当前仓库的 GitHub 设置（换仓库时要一起改）。
+// - 使用 specific + term，与域名、GitHub Pages 子路径无关；以后换域名评论还在。
+const repo = 'dill626/fennel';
+const repoId = 'R_kgDOWg5gAg';
+const category = 'Announcements';
+const categoryId = 'DIC_kwDOWg5gAs4DOUvJ';
+---
+
+<div class="giscus-host">
+  <div class="giscus"></div>
+  <script
+    is:inline
+    src="https://giscus.app/client.js"
+    data-repo={repo}
+    data-repo-id={repoId}
+    data-category={category}
+    data-category-id={categoryId}
+    data-mapping="specific"
+    data-term={path}
+    data-strict="1"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="top"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    data-loading="lazy"
+    crossorigin="anonymous"
+    async
+  />
+</div>

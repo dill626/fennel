@@ -1,70 +1,58 @@
-# 开启评论（Waline）
+# 评论（giscus + GitHub Discussions）
 
-站点的评论组件已经接好：文章页和留言板都会寻找 `PUBLIC_WALINE_SERVER_URL`。没有配置时显示「评论区正在准备中」，不会报错。
+站点评论用 [giscus](https://giscus.app/)，评论保存在本仓库的 **GitHub Discussions** 里。
 
-评论系统用的是 [Waline](https://waline.js.org/)。它是「一个前端组件 + 一个你自己的小服务端」，数据存在你自己的数据库里，不依赖第三方评论平台。
+- 免费，不需要自己部署服务器、数据库，也不需要腾讯云/Vercel 额度。
+- 读者需要 **用 GitHub 账号登录** 后才能评论、回复或点赞。
+- 不需要任何环境变量或仓库变量；配置都写在 `src/components/GiscusComments.astro` 里。
 
-## 1. 部署 Waline 服务端
+## 当前配置
 
-推荐按 Waline 官方的 [快速上手](https://waline.js.org/guide/get-started/) 来做，走 Vercel：
-
-1. 打开快速上手页面，点页面上的 **Deploy** 按钮，用 GitHub 登录 Vercel，按引导创建 Waline 项目
-2. 在 Vercel 的 **Storage → Create Database** 里选 **Neon** 创建 PostgreSQL 数据库
-3. 打开 Neon 的 **SQL Editor**，把官方 [`waline.pgsql`](https://github.com/walinejs/waline/blob/main/assets/waline.pgsql) 里的 SQL 粘进去并运行（创建表）
-4. 回到 Vercel，在 **Deployments** 里点最新部署右侧的 **Redeploy**，让数据库配置生效
-5. 等状态变成 **Ready**，点击 Visit，得到形如 `https://xxx.vercel.app` 的地址——这就是你的 `serverURL`
-
-也可以用 Waline 支持的其他部署方式，例如 [Zeabur](https://waline.js.org/guide/deploy/zeabur.html)、[Cloudflare Workers](https://waline.js.org/guide/deploy/worker.html)、[独立部署（VPS）](https://waline.js.org/guide/deploy/vps.html)。这些服务的免费额度和可用地区会变，以官方文档为准。
-
-> 国内访问提示：`*.vercel.app` 默认域名在大陆不保证能打开。先部署出来，用手机流量和微博内置浏览器测一下评论区；如果打不开，可以试试 Zeabur（中文界面，有免费额度和较短的默认域名），或者以后有域名时把域名绑到评论服务上。也可以在 `src/components/WalineComments.astro` 里把 `serverURL` 换掉。
-
-## 2. 把地址告诉网站
-
-### GitHub 部署（推荐）
-
-在仓库的 **Settings → Secrets and variables → Actions → Variables** 里点 **New repository variable**：
-
-| Name | Value |
+| 项目 | 值 |
 | --- | --- |
-| `WALINE_SERVER_URL` | `https://xxx.vercel.app`（末尾不要带 `/`） |
+| 仓库 | `dill626/fennel` |
+| Discussion 分类 | `Announcements` |
+| 映射方式 | `specific`，term 是稳定的文章路径（例如 `fanfic/hanahaki`、`life/hello-world`、`guestbook`） |
+| 语言 | 简体中文 |
+| 主题 | 跟随系统明暗（`preferred_color_scheme`） |
+| 加载 | 滚动到评论区附近才加载（`lazy`） |
 
-推送一次，或者在 **Actions** 页面重新运行 `Deploy to GitHub Pages`。工作流会把这个变量作为 `PUBLIC_WALINE_SERVER_URL` 传给构建。
+`GiscusComments.astro` 里的 `repoId` 和 `categoryId` 来自 GitHub，不是秘密；换仓库或换分类时才需要改。
 
-### 本地预览
+## 已经做过的 GitHub 设置
 
-把 `.env.example` 复制成 `.env`，写上：
+1. 仓库 **Settings → General → Features → Discussions** 已开启。
+2. **giscus GitHub App** 已安装到 `dill626/fennel` 仓库（只授权这个仓库）。
+3. giscus 使用仓库自带的 **Announcements** 分类。一般读者只能在已有讨论里回复，不能自己开新的 Discussion；giscus 会用 GitHub App 为每篇文章自动创建对应的讨论。
 
-```dotenv
-PUBLIC_WALINE_SERVER_URL=https://xxx.vercel.app
-```
+如果以后重新 fork 或换仓库，需要重新做这三步。在 [giscus.app](https://giscus.app/) 填入仓库后可以拿到新的 `repoId` 和 `categoryId`，然后更新 `src/components/GiscusComments.astro`。
 
-然后重新启动 `pnpm dev`。`.env` 已经在 `.gitignore` 里，不会被提交。
+## 评论存在哪里、怎么管理？
 
-## 3. 管理员后台
+- 打开仓库的 **Discussions** 标签页，即可看到评论楼。每篇文章对应一个讨论，标题就是 giscus 的 term（如 `fanfic/hanahaki`）。
+- 删除、编辑、锁定讨论、回复、举报等都在 GitHub Discussions 里操作，没有单独的评论后台。
+- 文章路径不变，评论就在；如果修改文件名/网址 slug，会生成新的 Discussion，旧评论不会跟着走。
+- giscus 没有「先审后展示」的评论队列；所有 GitHub 用户登录后发出的评论会直接显示在对应文章下。需要处理时直接在 Discussions 里删除或锁定。
 
-部署好、第一次使用时，访问：
+## 读者看到什么
 
-```text
-<serverURL>/ui/register
-```
+评论区默认在文章页（生活/同人详情）和留言板显示，首页、列表页、关于页不会加载 giscus。
 
-**第一个注册的人会成为管理员。** 注册完之后可以在 `<serverURL>/ui/` 登录，管理评论、审核、删除、设置反垃圾等。官方说明在 [快速上手 · 评论管理](https://waline.js.org/guide/get-started/#评论管理-管理端)。
+读者未登录 GitHub 时，评论区会显示「Sign in with GitHub」登录按钮；登录并授权 giscus 后即可评论。评论框、回复、反应、排序等由 giscus 的 iframe 提供，样式跟随 GitHub 与 giscus。
 
-建议在后台打开 **评论审核** 和评论通知；尤其是同人页面，可以先审后展示，避免剧透和骚扰。站点前端目前的设置是：
+> 国内访问提示：giscus 的脚本、iframe 和 GitHub 登录都依赖 GitHub，国内网络偶尔会慢或打不开。这是选择 GitHub 账号评论的代价；网站正文仍然在 GitHub Pages 上，不受评论区影响。如果打不开，可以刷新，或稍后再试。
 
-- 游客无需注册 / 登录，填昵称就可以评论
-- 昵称必填，邮箱选填
-- 禁用了第三方登录、表情包搜索、图片上传和数学公式（减少外部请求，对国内访问更友好）
-- 评论按最新排序
+## 想换掉 giscus？
 
-想改这些行为，编辑 `src/components/WalineComments.astro` 里的 `init({...})` 参数即可，参数含义见 [Waline 客户端属性](https://waline.js.org/reference/client/props.html)。
+评论区集中在两个文件：
 
-## 4. 评论存在哪里？换域名还在吗？
+- `src/components/CommentSection.astro`：标题和提示文字
+- `src/components/GiscusComments.astro`：giscus 的仓库、分类、映射、主题等设置
 
-评论存在你的 Neon（或你选的其他）数据库里；前端传给 Waline 的 `path` 是固定的，例如 `life/hello-habitat`、`fanfic/after-the-rain`、`guestbook`。这些路径不包含域名，也不包含 GitHub Pages 的仓库路径，所以以后**换域名或换托管不会丢评论**。
+文章页和留言板都通过 `CommentSection` 使用评论区，所以平时改这两处就够了。
 
-注意：不要随便改文章的文件名或路径，否则 Waline 会把它当成一篇新文章，旧评论就对不上了。真要改名，可以在 Waline 后台或数据库里迁移对应的评论 `path`。
+## 相关文件
 
-## 5. 不想用 Waline 了？
-
-评论只集中在 `src/components/CommentSection.astro` 和 `src/components/WalineComments.astro` 两个文件里，文章页和留言板都已通过 `CommentSection` 使用它。换成 [Twikoo](https://twikoo.js.org/) 或 [giscus](https://giscus.app/) 只需要改这一处；用 giscus 的话，访客需要 GitHub 账号才能评论。
+- `src/components/CommentSection.astro`
+- `src/components/GiscusComments.astro`
+- `src/styles/global.css`（`.comments` 和 `.giscus` 的少量样式）

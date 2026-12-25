@@ -114,4 +114,4 @@ pnpm check
 - **改了文章浏览器没变化**：确认按了保存；还在同一个本地预览窗口里；试试刷新。
 - **线上没变化**：先看 GitHub Actions 是否成功，再确认你是 push 到了 `main` 分支，最后 `Ctrl+F5`。
 - **文章页 404**：检查文件名和 front matter 是否有效；新文章要等 Actions 完成后才会上线。
-- **评论还显示“正在准备中”**：评论服务（Waline）还没部署，和文章发布是两回事；步骤见 [COMMENTS.md](COMMENTS.md)。
+- **评论区加载不出来**：评论区用 giscus，依赖 GitHub Discussions。先确认浏览器已登录 GitHub，再检查仓库的 Discussions 是否开启、giscus App 是否装在 `fennel` 上；步骤见 [COMMENTS.md](COMMENTS.md)。

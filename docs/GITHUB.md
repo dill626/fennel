@@ -65,17 +65,9 @@ https://<你的用户名>.github.io/<仓库名>/
 
 第一次可能需要等一两分钟。以后每次 `git push` 到 `main` 都会自动重新发布；也可以在 Actions 页面手动点 **Run workflow**。
 
-## 加评论服务地址
+## 评论
 
-评论需要先部署 Waline，详见 [COMMENTS.md](COMMENTS.md)。拿到服务端地址后：
-
-1. 仓库 **Settings → Secrets and variables → Actions**
-2. 切到 **Variables** 标签（不是 Secrets，因为评论服务地址会出现在网页源码里，不是秘密）
-3. 点 **New repository variable**
-4. Name 填 `WALINE_SERVER_URL`，Value 填 `https://你的-waline-地址.vercel.app`（末尾不要带 `/`）
-5. 到 **Actions** 里重新运行部署，或者随便推一个小改动
-
-工作流会自动把这个变量转换成构建时的 `PUBLIC_WALINE_SERVER_URL`。没设置时，网站也能正常发布，只是评论区显示「评论区正在准备中」。
+评论用 giscus，直接读取本仓库的 GitHub Discussions，**不需要在 Actions 里配置评论变量或服务地址**。当前仓库已经开启 Discussions 并把 giscus 应用装到了 `fennel`；具体配置和换仓库后的步骤见 [COMMENTS.md](COMMENTS.md)。
 
 ## 以后买域名
 

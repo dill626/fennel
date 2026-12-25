@@ -12,7 +12,7 @@
 
 - 首页、生活列表、同人列表、文章详情、关于、留言板、404 页面
 - 同人元信息：原作、CP、分级、内容警告、连载状态、字数、标签、AO3 链接
-- 每篇文章下方和留言板里的 Waline 评论区（游客填昵称即可；配置方法见 [docs/COMMENTS.md](docs/COMMENTS.md)）
+- 每篇文章下方和留言板里的 giscus 评论区（用 GitHub 账号登录即可评论；配置方法见 [docs/COMMENTS.md](docs/COMMENTS.md)）
 - RSS（`/rss.xml`）、sitemap（`/sitemap.xml`）、robots.txt、Open Graph / Twitter 分享卡片
 - 手机适配、明暗两种配色
 - GitHub Pages 自动部署；项目仓库、用户仓库、Organization 仓库都能自动适配路径（见 [docs/GITHUB.md](docs/GITHUB.md)）
@@ -112,12 +112,9 @@ Astro 会自动压缩图片、转成 WebP，并处理 GitHub Pages 的子路径�
 
 ## 评论
 
-评论组件已经写好，但还需要一个 Waline 服务端。没配置时，页面会显示「评论区正在准备中」。
+评论区用 [giscus](https://giscus.app/)，评论保存在本仓库的 **GitHub Discussions** 里。读者用 GitHub 账号登录后即可评论；不需要服务器、数据库或环境变量。
 
-最短的路线：按 [Waline 快速上手](https://waline.js.org/guide/get-started/) 在 Vercel 上部署并接好 Neon 数据库，拿到形如 `https://xxx.vercel.app` 的地址，然后在 GitHub 仓库的
-**Settings → Secrets and variables → Actions → Variables** 里新建变量 `WALINE_SERVER_URL`，值填这个地址，重新部署即可。
-
-详细步骤、本地 `.env` 写法和国内访问提示见 [docs/COMMENTS.md](docs/COMMENTS.md)。
+当前仓库已开启 Discussions，并把 giscus 应用安装到了 `dill626/fennel`。配置在 `src/components/GiscusComments.astro`，详细说明见 [docs/COMMENTS.md](docs/COMMENTS.md)。
 
 ## 上线到 GitHub Pages
 

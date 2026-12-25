@@ -14,7 +14,6 @@
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
     "@fontsource-variable/newsreader": "^5.3.1",
-    "@waline/client": "^3.18.0",
     "astro": "^7.5.3",
     "github-slugger": "2.0.0",
     "undici": "8.14.1",

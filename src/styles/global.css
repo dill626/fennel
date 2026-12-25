@@ -1573,7 +1573,7 @@ a {
   letter-spacing: 0.04em;
 }
 
-/* ---------- comments (Waline) ---------- */
+/* ---------- comments (giscus) ---------- */
 
 .comments {
   margin-top: clamp(3rem, 6vw, 5rem);
@@ -1600,44 +1600,13 @@ a {
   line-height: 1.8;
 }
 
-.comments__empty {
-  padding: 30px 24px;
-  border: 1px dashed var(--line-strong);
-  border-radius: 20px;
-  color: var(--muted);
-  background: var(--card);
-  font-size: 0.9rem;
-  text-align: center;
+.giscus-host {
+  min-height: 170px;
 }
 
-.comments__empty p {
-  margin: 0;
-}
-
-.comments__empty-title {
-  margin-bottom: 4px !important;
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 1.1rem;
-}
-
-#waline {
-  --waline-theme-color: var(--accent);
-  --waline-active-color: var(--accent-strong);
-  --waline-color: var(--ink);
-  --waline-bg-color: var(--card);
-  --waline-bg-color-light: var(--paper);
-  --waline-bg-color-hover: var(--paper-deep);
-  --waline-border-color: var(--line-strong);
-  --waline-info-color: var(--muted);
-  --waline-info-bg-color: var(--paper-deep);
-  --waline-disable-bg-color: var(--paper-deep);
-  --waline-disable-color: var(--muted);
-  --waline-code-bg-color: #211d19;
-  --waline-avatar-radius: 10px;
-  --waline-box-shadow: none;
-  --waline-font-size: 0.95rem;
-  font-family: var(--font-sans);
+.giscus iframe {
+  display: block;
+  border-radius: 14px;
 }
 
 /* ---------- about ---------- */
