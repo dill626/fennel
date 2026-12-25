@@ -1,6 +1,6 @@
 ---
 title: 分化期
-description: 第二天全箱人都知道这俩人打啵了
+description: 你的第一次易感期是怎么度过的？
 date: 2026-12-25T14:39:21+08:00
 fandom: 重返未来：1999
 pairing: 维尔汀 × 十四行诗
